@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>UANL Eventos</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-container">
+      <div class="brand" onclick="navigateToList()" style="cursor:pointer">
+        <h1>UANL Eventos</h1>
+        <p id="roleHint">Modo Invitado</p>
+      </div>
+      <div class="header-actions">
+        <button id="btnLogin" class="btn btn-outline" onclick="openLoginPage()">Iniciar sesión</button>
+        <button id="btnMyEvents" class="btn btn-outline" onclick="navigateToMyEvents()" style="display:none">Mis eventos</button>
+        <button id="btnSuggest" class="btn btn-outline" onclick="navigateToSuggest()" style="display:none">Sugerir evento</button>
+        <button id="btnLogout" class="btn btn-outline" onclick="logout()" style="display:none">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero" id="heroSection">
+    <img class="hero-bg" src="https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=1200" alt="">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h2>¡Ven y Descubre Nuestros Eventos!</h2>
+      <p>Explora eventos culturales, académicos y deportivos organizados por las facultades de la UANL.</p>
+      <div class="hero-features">
+        <div class="hero-feature">Eventos Diarios</div>
+        <div class="hero-feature">Gratis y de Pago</div>
+        <div class="hero-feature">Todas las Facultades</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="listView">
+    <div class="filters">
+      <div class="filters-container">
+        <div class="filters-row">
+          <div class="search-wrapper">
+            <input id="searchInput" type="text" placeholder="Buscar eventos..." oninput="filterEvents()">
+          </div>
+          <div class="filter-buttons">
+            <button id="btnAll" class="btn btn-secondary active" onclick="filterByType('all')">Todos</button>
+            <button id="btnFree" class="btn btn-secondary" onclick="filterByType('free')">Gratis</button>
+            <button id="btnPaid" class="btn btn-secondary" onclick="filterByType('paid')">De Pago</button>
+          </div>
+          <select id="facultyFilter" onchange="filterEvents()">
+            <option value="Todas">Todas las Facultades</option>
+            <option value="FIME">FIME</option>
+            <option value="FCFM">FCFM</option>
+            <option value="Artes Visuales">Artes Visuales</option>
+            <option value="Medicina">Medicina</option>
+          </select>
+          <select id="categoryFilter" onchange="filterEvents()">
+            <option value="Todas">Todas las Categorías</option>
+            <option value="Tecnología">Tecnología</option>
+            <option value="Arte">Arte</option>
+            <option value="Música">Música</option>
+            <option value="Teatro">Teatro</option>
+            <option value="Académico">Académico</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="events-container">
+      <div id="eventsGrid" class="events-grid"></div>
+      <div id="noResults" class="no-results" style="display:none">No se encontraron eventos</div>
+    </div>
+  </div>
+
+  <!-- Detalles -->
+  <main id="detailView" class="detail-view" style="display:none"></main>
+
+  <!-- Selección de asientos -->
+  <main id="seatsView" class="detail-view" style="display:none"></main>
+
+  <!-- Exito QR -->
+  <main id="successView" class="detail-view" style="display:none"></main>
+
+  <!-- Mis eventos -->
+  <main id="myEventsView" class="detail-view" style="display:none"></main>
+
+  <!-- Sugerir Eventos -->
+  <main id="suggestView" class="detail-view" style="display:none"></main>
+
+  <!-- Login-->
+  <div id="loginView" class="login-view" style="display:none">
+    <div class="login-container">
+      <div class="login-card">
+        <div class="login-header">
+          <h1>Universidad Autónoma de Nuevo León</h1>
+          <p>Sistema de Gestión de Eventos</p>
+        </div>
+
+        <div class="login-form-container">
+          <h2>Iniciar Sesión</h2>
+          <p class="login-subtitle">Selecciona tu tipo de usuario para continuar</p>
+
+          <div class="login-tabs">
+            <button id="tabStudent" class="login-tab active" onclick="switchLoginTab('student')">
+              <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+              </svg>
+              Alumnos
+            </button>
+            <button id="tabTeacher" class="login-tab" onclick="switchLoginTab('teacher')">
+              <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+              Maestros
+            </button>
+          </div>
+
+          <div class="login-form">
+            <div class="field">
+              <label>Correo Institucional</label>
+              <input id="loginEmailPage" type="email" placeholder="alumno@uanl.edu.mx">
+            </div>
+
+            <div class="field">
+              <label>Contraseña</label>
+              <input id="loginPassword" type="password" placeholder="••••••••">
+            </div>
+
+            <button id="btnLoginSubmit" class="btn-login-submit" onclick="doLoginPage()">
+              Iniciar Sesión como Alumno
+            </button>
+
+            <div class="login-footer">
+              <a href="#list" class="login-link" onclick="closeLoginPage()">Continuar como invitado</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modo de pago -->
+  <div id="payModal" class="modal" style="display:none">
+    <div class="modal-card pay-modal">
+      <div class="modal-header">
+        <h3>Procesar Pago</h3>
+        <button class="modal-close" onclick="closePayModal()">✕</button>
+      </div>
+
+      <p class="pay-subtitle">Completa los detalles de tu tarjeta para finalizar la compra</p>
+
+      <!-- Resumen de pago-->
+      <div id="paySummary" class="pay-summary"></div>
+
+      <!-- Formulario pago -->
+      <div class="pay-form">
+        <div class="field">
+          <label>Nombre del Titular *</label>
+          <input id="pm_name" placeholder="Como aparece en la tarjeta">
+        </div>
+
+        <div class="field">
+          <label>Número de Tarjeta *</label>
+          <input id="pm_card" inputmode="numeric" placeholder="1234 5678 9012 3456" maxlength="19">
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label>Fecha de Expiración *</label>
+            <input id="pm_exp" inputmode="numeric" placeholder="MM/AA" maxlength="5">
+          </div>
+
+          <div class="field">
+            <label>CVV *</label>
+            <input id="pm_cvv" type="password" inputmode="numeric" placeholder="•••" maxlength="4">
+          </div>
+        </div>
+      </div>
+
+      <!-- Alerta de informacion de datos bancarios -->
+      <div class="alert-info">
+        <svg class="shield-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        Tu información está protegida con encriptación de nivel bancario
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-cancel" onclick="closePayModal()">Cancelar</button>
+        <button id="pm_paybtn" class="btn btn-pay">Pagar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
